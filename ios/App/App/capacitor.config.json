@@ -1,0 +1,10 @@
+{
+	"appId": "com.inkplayzbadd.ischedule",
+	"appName": "Ischedule",
+	"webDir": "www",
+	"server": {
+		"url": "https://ischedule-app.vercel.app",
+		"cleartext": true
+	},
+	"packageClassList": []
+}
