@@ -8,27 +8,9 @@ workflows:
     scripts:
       - name: Install Dependencies
         script: |
-          npm install @capacitor/core @capacitor/cli @capacitor/ios
+          npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/local-notifications
+          rm -f ios/App/App/AlarmKitPlugin.swift
           npx cap sync ios
-      - name: Register AlarmKit in Xcode
-        script: |
-          gem install xcodeproj
-          ruby -e '
-            require "xcodeproj"
-            proj = Xcodeproj::Project.open("ios/App/App.xcodeproj")
-            app_target = proj.targets.find { |t| t.name == "App" }
-            app_group = proj.main_group.find_subpath("App", true)
-
-            plugin_ref = app_group.new_file("AlarmKitPlugin.swift")
-            app_target.source_build_phase.add_file_reference(plugin_ref)
-
-            app_target.build_configurations.each do |config|
-              config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "com.inkplayzbadd.ischedule"
-              config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "26.0"
-            end
-
-            proj.save
-          '
       - name: Build Unsigned Archive
         script: |
           xcodebuild -project ios/App/App.xcodeproj \
