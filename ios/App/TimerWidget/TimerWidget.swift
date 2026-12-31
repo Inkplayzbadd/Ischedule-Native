@@ -18,8 +18,7 @@ struct TimerLiveActivity: Widget {
                 Text(context.attributes.metadata?.title ?? "Timer")
                     .font(.headline)
                 Spacer()
-                Text(timerInterval: Date.now...context.state.fireDate, countsDown: true)
-                    .monospacedDigit()
+                CountdownTimerText(state: context.state)
                     .font(.title2.bold())
             }
             .padding()
@@ -29,20 +28,40 @@ struct TimerLiveActivity: Widget {
                     Label(context.attributes.metadata?.title ?? "Timer", systemImage: "timer")
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    Text(timerInterval: Date.now...context.state.fireDate, countsDown: true)
-                        .monospacedDigit()
+                    CountdownTimerText(state: context.state)
                 }
             } compactLeading: {
                 Image(systemName: "timer")
                     .foregroundStyle(.orange)
             } compactTrailing: {
-                Text(timerInterval: Date.now...context.state.fireDate, countsDown: true)
-                    .monospacedDigit()
+                CountdownTimerText(state: context.state)
                     .frame(width: 48)
             } minimal: {
                 Image(systemName: "timer")
                     .foregroundStyle(.orange)
             }
+        }
+    }
+}
+
+struct CountdownTimerText: View {
+    let state: AlarmPresentationState
+
+    var body: some View {
+        switch state.mode {
+        case .countdown(let countdown):
+            Text(timerInterval: Date.now...countdown.fireDate, countsDown: true)
+                .monospacedDigit()
+                .lineLimit(1)
+        case .paused:
+            Text("Paused")
+                .monospacedDigit()
+        case .alert:
+            Text("0:00")
+                .monospacedDigit()
+        @unknown default:
+            Text("--:--")
+                .monospacedDigit()
         }
     }
 }
