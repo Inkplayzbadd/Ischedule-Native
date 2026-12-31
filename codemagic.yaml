@@ -12,6 +12,21 @@ workflows:
           npx cap sync ios
       - name: Register AlarmKit & Widget Extension in Xcode
         script: |
+          mkdir -p ios/App/TimerWidget
+          cat <<EOF > ios/App/TimerWidget/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+          <plist version="1.0">
+          <dict>
+          	<key>NSExtension</key>
+          	<dict>
+          		<key>NSExtensionPointIdentifier</key>
+          		<string>com.apple.widgetkit-extension</string>
+          	</dict>
+          </dict>
+          </plist>
+          EOF
+
           gem install xcodeproj
           ruby -e '
             require "xcodeproj"
@@ -64,4 +79,3 @@ workflows:
           zip -r Ischedule.ipa Payload
     artifacts:
       - Ischedule.ipa
-
