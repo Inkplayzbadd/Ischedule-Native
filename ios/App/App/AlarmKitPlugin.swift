@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Capacitor
 import AlarmKit
 
@@ -27,19 +28,25 @@ public class AlarmKitPlugin: CAPPlugin, CAPBridgedPlugin {
                     }
 
                     let id = UUID()
+                    let stopButton = AlarmButton(
+                        text: "Done",
+                        textColor: .white,
+                        systemImageName: "checkmark"
+                    )
+                    let alert = AlarmPresentation.Alert(
+                        title: LocalizedStringResource(stringLiteral: label),
+                        stopButton: stopButton
+                    )
                     let attributes = AlarmAttributes<TimerMetadata>(
-                        presentation: AlarmPresentation(
-                            alert: AlarmPresentation.Alert(title: LocalizedStringResource(stringLiteral: label))
-                        ),
-                        metadata: TimerMetadata(title: label)
+                        presentation: AlarmPresentation(alert: alert),
+                        metadata: TimerMetadata(title: label),
+                        tintColor: .orange
                     )
 
-                    let config = AlarmManager.AlarmConfiguration(
-                        countdownDuration: Alarm.CountdownDuration(preAlert: TimeInterval(seconds), postAlert: nil),
-                        attributes: attributes
+                    _ = try await AlarmManager.shared.schedule(
+                        id: id,
+                        configuration: .timer(duration: TimeInterval(seconds), attributes: attributes)
                     )
-
-                    _ = try await AlarmManager.shared.schedule(id: id, configuration: config)
                     self.activeAlarmID = id
                     call.resolve(["id": id.uuidString])
                 } catch {
