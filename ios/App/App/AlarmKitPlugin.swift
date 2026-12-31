@@ -106,3 +106,8 @@ public class AlarmKitPlugin: CAPPlugin, CAPBridgedPlugin {
 public struct TimerMetadata: AlarmMetadata {
     public var title: String
 }
+class MyViewController: CAPBridgeViewController {
+    override open func capacitorDidLoad() {
+        bridge?.registerPluginInstance(AlarmKitPlugin())
+    }
+}
