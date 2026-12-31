@@ -6,6 +6,50 @@ workflows:
     environment:
       xcode: latest
     scripts:
+      - name: Install Dependencies
+        script: |
+          npm install
+      - name: Register AlarmKit & Widget Extension in Xcode
+        script: |
+          gem install xcodeproj
+          ruby -e '
+            require "xcodeproj"
+            proj = Xcodeproj::Project.open("ios/App/App.xcodeproj")
+            app_target = proj.targets.find { |t| t.name == "App" }
+            app_group = proj.main_group.find_subpath("App", true)
+
+            # 1. Add AlarmKitPlugin.swift to App target
+            plugin_ref = app_group.new_file("AlarmKitPlugin.swift")
+            app_target.source_build_phase.add_file_reference(plugin_ref)
+
+            # 2. Set iOS 26.0 deployment target
+            app_target.build_configurations.each do |config|
+              config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "26.0"
+            end
+
+            # 3. Create Widget Extension target
+            widget_target = proj.new_target(:app_extension, "TimerWidgetExtension", :ios, "26.0")
+            widget_group = proj.main_group.new_group("TimerWidget", "TimerWidget")
+            widget_swift = widget_group.new_file("TimerWidget.swift")
+            widget_plist = widget_group.new_file("Info.plist")
+            widget_target.source_build_phase.add_file_reference(widget_swift)
+
+            widget_target.build_configurations.each do |config|
+              config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "com.inkplayzbadd.ischedule.TimerWidget"
+              config.build_settings["INFOPLIST_FILE"] = "TimerWidget/Info.plist"
+              config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "26.0"
+              config.build_settings["SWIFT_VERSION"] = "5.0"
+            end
+
+            # 4. Embed Widget Extension into App target
+            app_target.add_dependency(widget_target)
+            embed_phase = app_target.new_copy_files_build_phase("Embed App Extensions")
+            embed_phase.dst_subfolder_spec = "13"
+            build_file = embed_phase.add_file_reference(widget_target.product_reference)
+            build_file.settings = { "ATTRIBUTES" => ["RemoveHeadersOnCopy"] }
+
+            proj.save
+          '
       - name: Build Unsigned Archive
         script: |
           xcodebuild -project ios/App/App.xcodeproj \
