@@ -10,37 +10,8 @@ workflows:
         script: |
           npm install @capacitor/core @capacitor/cli @capacitor/ios
           npx cap sync ios
-      - name: Register AlarmKit & Widget Extension in Xcode
+      - name: Register AlarmKit in Xcode
         script: |
-          mkdir -p ios/App/TimerWidget
-          cat <<EOF > ios/App/TimerWidget/Info.plist
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
-          <plist version="1.0">
-          <dict>
-          	<key>CFBundleDisplayName</key>
-          	<string>TimerWidget</string>
-          	<key>CFBundleIdentifier</key>
-          	<string>\$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-          	<key>CFBundleInfoDictionaryVersion</key>
-          	<string>6.0</string>
-          	<key>CFBundleName</key>
-          	<string>\$(PRODUCT_NAME)</string>
-          	<key>CFBundlePackageType</key>
-          	<string>XPC!</string>
-          	<key>CFBundleShortVersionString</key>
-          	<string>1.0</string>
-          	<key>CFBundleVersion</key>
-          	<string>1</string>
-          	<key>NSExtension</key>
-          	<dict>
-          		<key>NSExtensionPointIdentifier</key>
-          		<string>com.apple.widgetkit-extension</string>
-          	</dict>
-          </dict>
-          </plist>
-          EOF
-
           gem install xcodeproj
           ruby -e '
             require "xcodeproj"
@@ -55,27 +26,6 @@ workflows:
               config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "com.inkplayzbadd.ischedule"
               config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "26.0"
             end
-
-            widget_target = proj.new_target(:app_extension, "TimerWidgetExtension", :ios, "26.0")
-            widget_group = proj.main_group.new_group("TimerWidget", "TimerWidget")
-            widget_swift = widget_group.new_file("TimerWidget.swift")
-            widget_plist = widget_group.new_file("Info.plist")
-            widget_target.source_build_phase.add_file_reference(widget_swift)
-
-            widget_target.build_configurations.each do |config|
-              config.build_settings["PRODUCT_NAME"] = "$(TARGET_NAME)"
-              config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "com.inkplayzbadd.ischedule.TimerWidget"
-              config.build_settings["INFOPLIST_FILE"] = "TimerWidget/Info.plist"
-              config.build_settings["GENERATE_INFOPLIST_FILE"] = "NO"
-              config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "26.0"
-              config.build_settings["SWIFT_VERSION"] = "5.0"
-            end
-
-            app_target.add_dependency(widget_target)
-            embed_phase = app_target.new_copy_files_build_phase("Embed App Extensions")
-            embed_phase.dst_subfolder_spec = "13"
-            build_file = embed_phase.add_file_reference(widget_target.product_reference)
-            build_file.settings = { "ATTRIBUTES" => ["RemoveHeadersOnCopy"] }
 
             proj.save
           '
