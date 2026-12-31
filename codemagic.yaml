@@ -6,9 +6,10 @@ workflows:
     environment:
       xcode: latest
     scripts:
-      - name: Install Dependencies
+         - name: Install Dependencies
         script: |
           npm install
+          npx cap sync ios
       - name: Register AlarmKit & Widget Extension in Xcode
         script: |
           gem install xcodeproj
