@@ -10,7 +10,6 @@ workflows:
         script: |
           npm install @capacitor/core @capacitor/cli @capacitor/ios
           npx cap sync ios
-          find ios -name "Main.storyboard" -exec sed -i '' 's/customClass="CAPBridgeViewController"/customClass="MyViewController" customModule="App"/g' {} + || true
       - name: Register AlarmKit & Widget Extension in Xcode
         script: |
           mkdir -p ios/App/TimerWidget
