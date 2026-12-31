@@ -33,8 +33,10 @@ workflows:
             widget_target.source_build_phase.add_file_reference(widget_swift)
 
             widget_target.build_configurations.each do |config|
+              config.build_settings["PRODUCT_NAME"] = "$(TARGET_NAME)"
               config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "com.inkplayzbadd.ischedule.TimerWidget"
               config.build_settings["INFOPLIST_FILE"] = "TimerWidget/Info.plist"
+              config.build_settings["GENERATE_INFOPLIST_FILE"] = "NO"
               config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "26.0"
               config.build_settings["SWIFT_VERSION"] = "5.0"
             end
@@ -62,3 +64,4 @@ workflows:
           zip -r Ischedule.ipa Payload
     artifacts:
       - Ischedule.ipa
+
