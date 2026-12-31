@@ -18,6 +18,20 @@ workflows:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
           <plist version="1.0">
           <dict>
+          	<key>CFBundleDisplayName</key>
+          	<string>TimerWidget</string>
+          	<key>CFBundleIdentifier</key>
+          	<string>\$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+          	<key>CFBundleInfoDictionaryVersion</key>
+          	<string>6.0</string>
+          	<key>CFBundleName</key>
+          	<string>\$(PRODUCT_NAME)</string>
+          	<key>CFBundlePackageType</key>
+          	<string>XPC!</string>
+          	<key>CFBundleShortVersionString</key>
+          	<string>1.0</string>
+          	<key>CFBundleVersion</key>
+          	<string>1</string>
           	<key>NSExtension</key>
           	<dict>
           		<key>NSExtensionPointIdentifier</key>
@@ -38,6 +52,7 @@ workflows:
             app_target.source_build_phase.add_file_reference(plugin_ref)
 
             app_target.build_configurations.each do |config|
+              config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = "com.inkplayzbadd.ischedule"
               config.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "26.0"
             end
 
