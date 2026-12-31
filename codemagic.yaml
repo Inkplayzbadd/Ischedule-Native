@@ -8,9 +8,9 @@ workflows:
     scripts:
       - name: Install Dependencies
         script: |
-          npm install
+          npm install @capacitor/core @capacitor/cli @capacitor/ios
           npx cap sync ios
-          sed -i '' 's/customClass="CAPBridgeViewController"/customClass="MyViewController"/g' ios/App/App/Base.lproj/Main.storyboard
+          find ios -name "Main.storyboard" -exec sed -i '' 's/customClass="CAPBridgeViewController"/customClass="MyViewController"/g' {} + || true
       - name: Register AlarmKit & Widget Extension in Xcode
         script: |
           mkdir -p ios/App/TimerWidget
