@@ -3,7 +3,7 @@
   "appName": "Ischedule",
   "webDir": "www",
   "server": {
-    "url": "https://ischedule-app.vercel.app",
+    "url": "https://ischedule-9533pr2mx-ink-12cb.vercel.app/",
     "cleartext": true
   }
 }
